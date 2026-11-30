@@ -108,7 +108,7 @@ export const staffService = {
         ...(patch.dateJoined !== undefined ? { dateJoined: patch.dateJoined } : {}),
         ...(patch.reportsToId !== undefined ? { reportsToId: patch.reportsToId } : {}),
         ...(patch.workMode !== undefined ? { workMode: patch.workMode } : {}),
-        ...(patch.jobTitles !== undefined ? { roles: await rolesService.normalize(patch.jobTitles) } : {}),
+        ...(patch.jobTitles !== undefined ? { roles: await rolesService.normalize(patch.jobTitles, (await User.findByPk(id, { attributes: ["roles"] }))?.roles ?? []) } : {}),
       },
       { where: { id } },
     );
