@@ -5,7 +5,6 @@ import {
   CustomRole,
   Department,
   Label,
-  NotificationPreference,
   Position,
   Product,
   ProductMember,
@@ -17,12 +16,11 @@ import { hashPassword } from "../../lib/password";
 import { rolesService } from "../../modules/roles/roles.service";
 import { setAssociation, type SeedContext } from "./context";
 import { CUSTOM_TITLES, DEPARTMENTS, LABELS, LEGACY_ALIASES, PEOPLE, POSITIONS, PRODUCTS, PROJECTS, ROLE_ASSIGNMENTS, TEAMS, legacyDemoEmail } from "./data";
-import { dayString } from "./time";
 
 export async function seedPeople(ctx: SeedContext): Promise<void> {
   for (const name of CUSTOM_TITLES) await CustomRole.findOrCreate({ where: { name }, defaults: { name } });
 
-  for (const [index, spec] of PEOPLE.entries()) {
+  for (const spec of PEOPLE) {
     const profile = {
       name: spec.name,
       roles: await rolesService.normalize(spec.titles),
@@ -31,20 +29,11 @@ export async function seedPeople(ctx: SeedContext): Promise<void> {
       workMode: spec.workMode,
       onboarded: true,
     };
-    const [user, created] = await User.findOrCreate({
+    const [user] = await User.findOrCreate({
       where: { email: spec.email.toLowerCase() },
       // A random password nobody knows: staff set their own with Forgot password.
       defaults: { ...profile, email: spec.email.toLowerCase(), avatarColor: spec.color, passwordHash: await hashPassword(randomBytes(32).toString("base64url")) },
     });
-    const employeeId = `MBP-${String(index + 1).padStart(3, "0")}`;
-    const employeeIdFree = !user.employeeId && !(await User.findOne({ where: { employeeId }, attributes: ["id"] }));
-    await user.update({
-      ...(created ? {} : profile),
-      ...(employeeIdFree ? { employeeId } : {}),
-      ...(user.dateJoined ? {} : { dateJoined: dayString(-spec.joinedDaysAgo) }),
-    });
-    // Seeded addresses are not real inboxes, so no daily digest goes out to them.
-    await NotificationPreference.findOrCreate({ where: { userId: user.id }, defaults: { userId: user.id, digestFrequency: "off" } });
     ctx.users.set(spec.key, user);
   }
 
@@ -54,17 +43,19 @@ export async function seedPeople(ctx: SeedContext): Promise<void> {
   if (suspended) console.info(`Suspended ${suspended} demo accounts that are not on the staff list`);
 
   for (const spec of PEOPLE) {
-    if (spec.reportsTo) await ctx.user(spec.key).update({ reportsToId: ctx.id(spec.reportsTo) });
+    // Create-only: a manager set in the app is never replaced.
+    const person = ctx.user(spec.key);
+    if (spec.reportsTo && !person.reportsToId) await person.update({ reportsToId: ctx.id(spec.reportsTo) });
   }
 }
 
 export async function seedStructure(ctx: SeedContext): Promise<void> {
   for (const spec of DEPARTMENTS) {
-    const [dept] = await Department.findOrCreate({
+    const [dept, createdDept] = await Department.findOrCreate({
       where: { slug: spec.slug },
       defaults: { slug: spec.slug, name: spec.name, description: spec.description, headId: ctx.id(spec.head) },
     });
-    await setAssociation(dept, "setMembers", ctx.ids(spec.members));
+    if (createdDept) await setAssociation(dept, "setMembers", ctx.ids(spec.members));
     ctx.departments.set(spec.slug, dept);
   }
 
@@ -129,7 +120,6 @@ export async function seedStructure(ctx: SeedContext): Promise<void> {
 export async function seedPositions(ctx: SeedContext): Promise<void> {
   for (const spec of POSITIONS) {
     const [position] = await Position.findOrCreate({ where: { email: spec.email }, defaults: { title: spec.title, email: spec.email, holderId: ctx.id(spec.holder) } });
-    await position.update({ title: spec.title, holderId: ctx.id(spec.holder) });
   }
 }
 
