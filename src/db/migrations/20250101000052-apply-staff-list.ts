@@ -13,7 +13,7 @@ const MOVED_LOGINS: Record<string, string> = {
 type Row = { id: string };
 
 // One-time alignment with the official staff list: the listed people are the current staff, with their
-// work mode, titles and access; everyone else becomes former staff (suspended, history kept). Runs once,
+// names, work mode, titles and access; everyone else becomes former staff (suspended, history kept). Runs once,
 // like every migration, so people added or edited in the app afterwards are left alone.
 export const up: Migration = async ({ context: qi }) => {
   const db = qi.sequelize;
@@ -49,14 +49,15 @@ export const up: Migration = async ({ context: qi }) => {
   for (const person of PEOPLE) {
     await db.query(
       `UPDATE users
-          SET work_mode = :workMode,
+          SET name = :name,
+              work_mode = :workMode,
               roles = ARRAY[:titles]::varchar[],
               access_level = :accessLevel,
               chief_badge = :chief,
               status = 'active',
               updated_at = now()
         WHERE lower(email) = lower(:email)`,
-      { replacements: { workMode: person.workMode, titles: person.titles, accessLevel: person.accessLevel, chief: person.accessLevel === "chief", email: person.email } },
+      { replacements: { name: person.name, workMode: person.workMode, titles: person.titles, accessLevel: person.accessLevel, chief: person.accessLevel === "chief", email: person.email } },
     );
   }
 
