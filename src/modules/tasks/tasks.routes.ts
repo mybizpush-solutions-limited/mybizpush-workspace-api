@@ -8,6 +8,7 @@ import { toCsv, toXlsx } from "../staff/staff.export";
 import { User } from "../../models";
 import { taskReports } from "./task.reports";
 import { taskTemplates } from "./task.templates";
+import { workloadFor } from "./task.workload";
 import { workflowDescription } from "./task.workflow";
 import {
   listQuerySchema,
@@ -50,6 +51,15 @@ tasksExtRouter.get(
     res.json({ templates: await taskTemplates.list({ ...q, includeArchived: q.includeArchived === "true" }) });
   }),
 );
+tasksExtRouter.get(
+  "/workload",
+  asyncHandler(async (req, res) => {
+    const q = z.object({ userIds: z.string().min(1), dueDate: z.string().datetime().optional(), excludeTaskId: z.string().uuid().optional() }).parse(req.query);
+    const userIds = q.userIds.split(",").filter((id) => z.string().uuid().safeParse(id).success).slice(0, 50);
+    res.json({ people: await workloadFor(userIds, q.dueDate ? new Date(q.dueDate) : null, q.excludeTaskId) });
+  }),
+);
+
 tasksExtRouter.post(
   "/templates",
   validateBody(templateCreateSchema),

@@ -19,6 +19,7 @@ export * from "./integrations";
 export * from "./account";
 export * from "./attendance";
 export * from "./profileChanges";
+export * from "./positions";
 
 // Domain enums (kept in sync with ui/src/types/index.ts).
 export const ACCESS_LEVELS = ["member", "admin", "chief", "executive_admin"] as const;

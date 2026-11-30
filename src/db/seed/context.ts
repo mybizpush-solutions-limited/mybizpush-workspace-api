@@ -1,4 +1,5 @@
 import type { Department, Label, Product, Project, Task, Team, User } from "../../models";
+import { LEGACY_ALIASES } from "./data";
 
 export interface SeededTask {
   task: Task;
@@ -16,7 +17,7 @@ export class SeedContext {
   readonly tasks: SeededTask[] = [];
 
   user(key: string): User {
-    const user = this.users.get(key);
+    const user = this.users.get(key) ?? this.users.get(LEGACY_ALIASES[key] ?? "");
     if (!user) throw new Error(`Seed references unknown person "${key}"`);
     return user;
   }
@@ -26,7 +27,7 @@ export class SeedContext {
   }
 
   ids(keys: string[]): string[] {
-    return keys.map((k) => this.id(k));
+    return [...new Set(keys.map((k) => this.id(k)))];
   }
 
   department(slug: string): Department {
