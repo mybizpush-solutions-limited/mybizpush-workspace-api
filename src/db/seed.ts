@@ -1,63 +1,27 @@
 /**
- * Idempotent demo seed: a busy MyBizPush company with people, products, work,
- * chat, meetings, announcements, targets and attendance. Safe to run multiple
- * times. Every seeded user signs in with the password in seed/data.ts (DEMO_PASSWORD).
+ * Seeds the real MyBizPush setup: staff, positions, departments, products, job
+ * titles and access roles. No sample work, chat or history. Safe to run again.
+ * New accounts get a random password; staff set their own with Forgot password.
  *
  * Run with: npm run seed
  */
 import { sequelize } from "./sequelize";
-import {
-  AccessAssignment,
-  Announcement,
-  AttendanceRecord,
-  CalendarEvent,
-  Campaign,
-  ContentItem,
-  Conversation,
-  Department,
-  Issue,
-  Lead,
-  Meeting,
-  Message,
-  Notification,
-  Office,
-  Product,
-  Project,
-  Target,
-  Task,
-  Team,
-  User,
-} from "../models";
+import { Department, Position, Product, User } from "../models";
+import { invalidateAccess } from "../modules/access/engine";
 import { SeedContext } from "./seed/context";
-import { DEMO_PASSWORD, emailOf } from "./seed/data";
-import { seedAccessRoles, seedPeople, seedStructure } from "./seed/org";
-import { seedIssues, seedTasks } from "./seed/work";
-import { seedChat } from "./seed/chat";
-import { seedCalendarEvents, seedMeetings } from "./seed/calendar";
-import { seedAnnouncements } from "./seed/announcements";
-import { seedTargets } from "./seed/targets";
-import { seedAttendance } from "./seed/attendance";
-import { seedMarketing } from "./seed/marketing";
-import { seedNotifications } from "./seed/notifications";
+import { PEOPLE } from "./seed/data";
+import { seedAccessRoles, seedPeople, seedPositions, seedStructure } from "./seed/org";
 
-const ACCESS_CACHE_TIMEOUT_MS = 3_000;
-
-// Cached permission grants would hide the new roles for a few minutes. Redis is
-// optional for seeding, so a missing server only skips this step.
-async function invalidateAccessCache(): Promise<void> {
-  const { redis } = await import("../redis/client");
-  const { invalidateAccess } = await import("../modules/access/engine");
-  const timeout = new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), ACCESS_CACHE_TIMEOUT_MS).unref());
-  const outcome = await Promise.race([invalidateAccess().then(() => "ok" as const), timeout]).catch(() => "failed" as const);
-  if (outcome !== "ok") console.warn("Access cache not cleared (Redis unavailable). Permissions refresh within 5 minutes.");
-  redis.disconnect();
-}
-
-async function summary(): Promise<void> {
-  const tables = { User, Department, Team, Product, Project, Task, Issue, Meeting, CalendarEvent, Conversation, Message, Announcement, Target, Office, AttendanceRecord, AccessAssignment, Lead, Campaign, ContentItem, Notification };
-  const counts = await Promise.all(Object.entries(tables).map(async ([name, model]) => `${name}: ${await (model as unknown as { count(): Promise<number> }).count()}`));
-  console.info(`Seed complete.\n  ${counts.join("\n  ")}`);
-  console.info(`Sign in as ${emailOf("ada")} (chief) or any seeded email with password: ${DEMO_PASSWORD}`);
+async function summary() {
+  const [staff, suspended, departments, products, positions] = await Promise.all([
+    User.count({ where: { status: "active" } }),
+    User.count({ where: { status: "suspended" } }),
+    Department.count(),
+    Product.count(),
+    Position.count(),
+  ]);
+  console.info(`Active staff ${staff}, suspended ${suspended}, departments ${departments}, products ${products}, positions ${positions}`);
+  console.info(`Staff sign in with their email after choosing a password via Forgot password, e.g. ${PEOPLE[0]!.email}`);
 }
 
 async function seed() {
@@ -65,21 +29,12 @@ async function seed() {
   const ctx = new SeedContext();
 
   await seedPeople(ctx);
+  await seedPositions(ctx);
   await seedStructure(ctx);
   const missingRoles = await seedAccessRoles(ctx);
   if (missingRoles.length) console.warn(`Access roles not found, run migrations first: ${missingRoles.join(", ")}`);
-  await seedTasks(ctx);
-  await seedIssues(ctx);
-  await seedChat(ctx);
-  await seedMeetings(ctx);
-  await seedCalendarEvents(ctx);
-  await seedAnnouncements(ctx);
-  await seedTargets(ctx);
-  await seedAttendance(ctx);
-  await seedMarketing(ctx);
-  await seedNotifications(ctx);
 
-  await invalidateAccessCache();
+  await invalidateAccess().catch(() => console.warn("Couldn't clear the permission cache; it refreshes on its own shortly"));
   await summary();
   await sequelize.close();
 }
