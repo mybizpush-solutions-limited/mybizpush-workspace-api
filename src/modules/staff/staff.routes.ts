@@ -9,6 +9,7 @@ import { rateLimit } from "../../middleware/rateLimit";
 import { EMPLOYMENT_STATUSES, User, WORK_MODES } from "../../models";
 import { newPassword } from "../auth/auth.schemas";
 import { nextStep } from "../auth/session";
+import { positionsService } from "./positions.service";
 import { profileChangesService } from "./profileChanges.service";
 import { serializeInvitation, staffService } from "./staff.service";
 import { fixRow, getImport, preview, saveImport, summarize } from "./staff.import";
@@ -44,6 +45,46 @@ const inviteOne = z.object({
 const inviteSchema = z.object({ invites: z.array(inviteOne).min(1).max(50), send: z.boolean().default(true) });
 
 staffRouter.use(requireAuth);
+
+staffRouter.get(
+  "/positions",
+  asyncHandler(async (req, res) => {
+    const holderId = typeof req.query.holderId === "string" ? req.query.holderId : undefined;
+    res.json({ positions: await positionsService.list(holderId) });
+  }),
+);
+
+staffRouter.post(
+  "/positions",
+  validateBody(z.object({ title: z.string().trim().min(2).max(120), email: z.string().trim().toLowerCase().email(), holderId: z.string().uuid().nullable().optional() })),
+  asyncHandler(async (req, res) => {
+    const result = await positionsService.create(req.auth!, req.body);
+    await audit({ req, action: "position.create", target: { type: "position", id: result.position.id }, after: { title: result.position.title, email: result.position.email, holderId: result.position.holder?.id ?? null } });
+    res.status(201).json(result);
+  }),
+);
+
+staffRouter.patch(
+  "/positions/:id",
+  validateBody(z.object({ title: z.string().trim().min(2).max(120).optional(), holderId: z.string().uuid().nullable().optional() })),
+  asyncHandler(async (req, res) => {
+    let routing: string | undefined;
+    if (req.body.title !== undefined) await positionsService.update(req.auth!, req.params.id!, { title: req.body.title });
+    if (req.body.holderId !== undefined) routing = (await positionsService.assign(req.auth!, req.params.id!, req.body.holderId)).routing;
+    const [position] = (await positionsService.list()).filter((p) => p.id === req.params.id);
+    await audit({ req, action: "position.update", target: { type: "position", id: req.params.id! }, after: { ...req.body, routing } });
+    res.json({ position, routing });
+  }),
+);
+
+staffRouter.delete(
+  "/positions/:id",
+  asyncHandler(async (req, res) => {
+    await positionsService.remove(req.auth!, req.params.id!);
+    await audit({ req, action: "position.delete", target: { type: "position", id: req.params.id! } });
+    res.status(204).end();
+  }),
+);
 
 staffRouter.get(
   "/profile-requests",

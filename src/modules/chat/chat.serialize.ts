@@ -133,6 +133,7 @@ export async function serializeConversations(rows: Conversation[], viewerId: str
             notify: me.notify,
             mutedUntil: iso(me.mutedUntil),
             pinned: me.pinned,
+            archived: Boolean(me.archivedAt),
             ...(opts.withCounts === false ? {} : { unread: n?.unread ?? 0, mentions: n?.mentions ?? 0 }),
           }
         : null,

@@ -552,6 +552,9 @@ export const tasksWorkflow = {
       limit: q.limit ?? 100,
       offset: q.offset ?? 0,
     });
-    return rows.map((t) => serializeWorkItem(t, "task"));
+    // Lists show each task under its project's icon, so carry the few project fields they need.
+    const projects = await Project.findAll({ where: { id: [...new Set(rows.map((t) => t.projectId))] }, attributes: ["id", "name", "avatarUrl"] });
+    const byId = new Map(projects.map((p) => [p.id, { id: p.id, name: p.name, avatarUrl: p.avatarUrl ?? null }]));
+    return rows.map((t) => ({ ...serializeWorkItem(t, "task"), project: byId.get(t.projectId) ?? null }));
   },
 };

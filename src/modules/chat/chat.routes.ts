@@ -123,7 +123,7 @@ conversationsRouter.post(
 );
 conversationsRouter.patch(
   "/:id/me",
-  validateBody(z.object({ notify: z.enum(MEMBER_NOTIFY).optional(), mutedUntil: z.string().datetime().nullable().optional(), pinned: z.boolean().optional() })),
+  validateBody(z.object({ notify: z.enum(MEMBER_NOTIFY).optional(), mutedUntil: z.string().datetime().nullable().optional(), pinned: z.boolean().optional(), archived: z.boolean().optional() })),
   asyncHandler(async (req, res) => {
     res.json({ conversation: await chatService.setMyState(req.params.id!, req.body, req.auth!.sub) });
   }),

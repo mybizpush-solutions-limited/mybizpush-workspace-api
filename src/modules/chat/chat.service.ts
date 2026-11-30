@@ -164,14 +164,11 @@ export interface SendInput {
 
 export const chatService = {
   async list(userId: string, q: { type?: "direct" | "channel"; archived?: boolean }) {
-    const memberships = await ConversationMember.findAll({ where: { userId, leftAt: null }, attributes: ["conversationId", "pinned"] });
-    const rows = await Conversation.findAll({
-      where: {
-        id: memberships.map((m) => m.conversationId),
-        ...(q.type ? { type: q.type } : {}),
-        archivedAt: q.archived ? { [Op.ne]: null } : null,
-      },
-    });
+    const memberships = await ConversationMember.findAll({ where: { userId, leftAt: null }, attributes: ["conversationId", "pinned", "archivedAt"] });
+    const mineArchived = new Set(memberships.filter((m) => m.archivedAt).map((m) => m.conversationId));
+    const all = await Conversation.findAll({ where: { id: memberships.map((m) => m.conversationId), ...(q.type ? { type: q.type } : {}) } });
+    // Archived means archived for everyone (a closed channel) or hidden by this person.
+    const rows = all.filter((c) => Boolean(c.archivedAt || mineArchived.has(c.id)) === Boolean(q.archived));
     const pinned = new Set(memberships.filter((m) => m.pinned).map((m) => m.conversationId));
     const time = (c: Conversation) => (c.lastMessageAt ?? c.createdAt).getTime();
     rows.sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)) || time(b) - time(a));
@@ -316,13 +313,14 @@ export const chatService = {
     await systemMessage(id, userId, { event: "left", userIds: [userId] });
   },
 
-  async setMyState(id: string, patch: { notify?: MemberNotify; mutedUntil?: string | null; pinned?: boolean }, userId: string) {
+  async setMyState(id: string, patch: { notify?: MemberNotify; mutedUntil?: string | null; pinned?: boolean; archived?: boolean }, userId: string) {
     const c = await loadConversation(id);
     const me = await requireMember(id, userId);
     await me.update({
       ...(patch.notify !== undefined ? { notify: patch.notify } : {}),
       ...(patch.mutedUntil !== undefined ? { mutedUntil: patch.mutedUntil ? new Date(patch.mutedUntil) : null } : {}),
       ...(patch.pinned !== undefined ? { pinned: patch.pinned } : {}),
+      ...(patch.archived !== undefined ? { archivedAt: patch.archived ? new Date() : null } : {}),
     });
     syncHint([userId], ["conversationMembers", "conversations"]);
     refreshBadges([userId]);

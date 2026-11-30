@@ -79,6 +79,7 @@ export class ConversationMember extends Model<InferAttributes<ConversationMember
   declare notify: CreationOptional<MemberNotify>;
   declare mutedUntil: CreationOptional<Date | null>;
   declare pinned: CreationOptional<boolean>;
+  declare archivedAt: CreationOptional<Date | null>;
   // Set when they leave or are removed. The row stays so that the hourly scope
   // sync doesn't add back someone a moderator removed.
   declare leftAt: CreationOptional<Date | null>;
@@ -97,6 +98,7 @@ ConversationMember.init(
     notify: { type: DataTypes.STRING(10), allowNull: false, defaultValue: "mentions" },
     mutedUntil: { type: DataTypes.DATE, allowNull: true },
     pinned: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    archivedAt: { type: DataTypes.DATE, allowNull: true },
     leftAt: { type: DataTypes.DATE, allowNull: true },
     createdAt: DataTypes.DATE,
     updatedAt: DataTypes.DATE,
