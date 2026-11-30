@@ -12,6 +12,7 @@ const INITIAL = z.enum(["draft", "todo", "assigned", "in_progress", "in_review",
 
 export const taskCreateFields = {
   id: uuid.optional(),
+  overrideWorkload: z.boolean().optional(),
   status: INITIAL.optional(),
   reviewerId: uuid.nullable().optional(),
   productId: uuid.nullable().optional(),
@@ -26,6 +27,7 @@ export const taskCreateFields = {
 };
 
 export const taskUpdateFields = {
+  overrideWorkload: z.boolean().optional(),
   reviewerId: uuid.nullable().optional(),
   productId: uuid.nullable().optional(),
   teamId: uuid.nullable().optional(),

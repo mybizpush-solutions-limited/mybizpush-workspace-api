@@ -1,78 +1,15 @@
 import type { AccessLevel, ProductStage, WorkMode } from "../../models";
 
+// The products MyBizPush runs. Owners and members are set in the app; the COO owns them until then.
 export const PRODUCTS: ProductSpec[] = [
-  {
-    name: "Plemuz",
-    slug: "plemuz",
-    description: "Plemuz product team workspace.",
-    stage: "live",
-    tint: "#D400D1",
-    owner: "esther",
-    members: [["esther", "Owner"], ["femi", "Frontend engineer"], ["ngozi", "Backend engineer"], ["kola", "Product designer"], ["amaka", "Email marketing"], ["seyi", "Social media"], ["uche", "QA engineer"], ["yusuf", "Sales lead"]],
-  },
-  {
-    name: "Hyparrow",
-    slug: "hyparrow",
-    description: "Hyparrow product team workspace.",
-    stage: "live",
-    tint: "#0EA5E9",
-    owner: "ngozi",
-    members: [["ngozi", "Owner"], ["halima", "Platform engineer"], ["emeka", "Backend engineer"], ["uche", "QA engineer"], ["tobi", "Video"]],
-  },
-  {
-    name: "Ceremotik",
-    slug: "ceremotik",
-    description: "Ceremotik product team workspace.",
-    stage: "live",
-    tint: "#F59E0B",
-    owner: "chiamaka",
-    members: [["chiamaka", "Owner"], ["bolu", "Content writer"], ["bisi", "Graphics designer"], ["zainab", "Frontend engineer"]],
-  },
-  {
-    name: "Womaney",
-    slug: "womaney",
-    description: "Womaney product team workspace.",
-    stage: "live",
-    tint: "#EC4899",
-    owner: "amaka",
-    members: [["amaka", "Owner"], ["seyi", "Social media"], ["ifeoma", "Frontend engineer"], ["kemi", "Account executive"]],
-  },
-  {
-    name: "Hempay",
-    slug: "hempay",
-    description: "Hempay product team workspace.",
-    stage: "live",
-    tint: "#10B981",
-    owner: "daniel",
-    members: [["daniel", "Owner"], ["emeka", "Backend engineer"], ["grace", "Finance advisor"], ["musa", "Customer success"]],
-  },
-  {
-    name: "Agrocom",
-    slug: "agrocom",
-    description: "Agrocom product team workspace.",
-    stage: "live",
-    tint: "#65A30D",
-    owner: "yusuf",
-    members: [["yusuf", "Owner"], ["kemi", "Account executive"], ["halima", "Platform engineer"], ["chidi", "Support"]],
-  },
-  {
-    name: "Esthipay",
-    slug: "esthipay",
-    description: "Esthipay product team workspace.",
-    stage: "live",
-    tint: "#14B8A6",
-    owner: "esther",
-    members: [["esther", "Owner"], ["daniel", "Payments engineer"], ["zainab", "Frontend engineer"], ["grace", "Finance advisor"]],
-  },
-  {
-    name: "Conifer",
-    slug: "conifer",
-    description: "Conifer product team workspace.",
-    stage: "live",
-    tint: "#5B30FF",
-    owner: "sam",
-    members: [["sam", "Owner"], ["femi", "Mobile lead"], ["kola", "Product designer"], ["uche", "QA engineer"]],
-  },
+  { name: "Plemuz", slug: "plemuz", description: "", stage: "live", tint: "#D400D1", owner: "steven", members: [] },
+  { name: "Hyparrow", slug: "hyparrow", description: "", stage: "live", tint: "#0EA5E9", owner: "steven", members: [] },
+  { name: "Ceremotik", slug: "ceremotik", description: "", stage: "live", tint: "#F59E0B", owner: "steven", members: [] },
+  { name: "Womaney", slug: "womaney", description: "", stage: "live", tint: "#EC4899", owner: "steven", members: [] },
+  { name: "Hempay", slug: "hempay", description: "", stage: "live", tint: "#10B981", owner: "steven", members: [] },
+  { name: "Agrocom", slug: "agrocom", description: "", stage: "live", tint: "#65A30D", owner: "steven", members: [] },
+  { name: "Esthipay", slug: "esthipay", description: "", stage: "live", tint: "#14B8A6", owner: "steven", members: [] },
+  { name: "Conifer", slug: "conifer", description: "", stage: "live", tint: "#5B30FF", owner: "steven", members: [] },
 ];
 
 export interface ProductSpec {
@@ -88,71 +25,67 @@ export interface ProductSpec {
 }
 
 export const EMAIL_DOMAIN = "mybizpush.com";
-export const DEMO_PASSWORD = "Password123!";
-export const emailOf = (key: string) => `${key}@${EMAIL_DOMAIN}`;
+// Demo names from earlier seeds, mapped to whoever now does that kind of work, so seeded work still has owners.
+export const LEGACY_ALIASES: Record<string, string> = {
+  ada: "steven", sam: "samson", chiamaka: "oluwaseun", tunde: "sandra", femi: "gift", ngozi: "ifeanyi", kola: "sunday", bisi: "vincent",
+  seyi: "olivia", esther: "habib", ifeoma: "habib", emeka: "ifeanyi", halima: "samson", zainab: "gift", uche: "habib", amaka: "joseph",
+  bolu: "etinyene", tobi: "onyekachi", funke: "thobechi", grace: "gift", yusuf: "teryila", kemi: "aliyu", musa: "joy", chidi: "destiny",
+};
+export const legacyDemoEmail = (key: string) => `${key}@${EMAIL_DOMAIN}`;
+
+export const POSITIONS = [
+  { title: "Chief Technical Officer", email: "cto@mybizpush.com", holder: "samson" },
+  { title: "Chief Risk Officer", email: "cro@mybizpush.com", holder: "samson" },
+  { title: "Chief Financial Officer", email: "cfo@mybizpush.com", holder: "gift" },
+  { title: "Chief Operating Officer", email: "coo@mybizpush.com", holder: "steven" },
+];
 
 export interface PersonSpec {
   key: string;
   name: string;
+  email: string;
   titles: string[];
   accessLevel: AccessLevel;
   workMode: WorkMode;
   color: string;
   joinedDaysAgo: number;
-  office?: string;
   reportsTo?: string;
-  lateProne?: boolean;
 }
 
-export const OFFICES = [
-  { key: "lagos", name: "Lagos HQ", address: "14 Admiralty Way, Lekki Phase 1, Lagos", lateAfter: "09:15" },
-  { key: "abuja", name: "Abuja Hub", address: "Plot 1102 Aminu Kano Crescent, Wuse 2, Abuja", lateAfter: "09:00" },
-];
 
+// The real MyBizPush team. Everyone else the seed once created is suspended by seedPeople.
 export const PEOPLE: PersonSpec[] = [
-  { key: "ada", name: "Ada Okafor", titles: ["CEO"], accessLevel: "chief", workMode: "onsite", color: "#960095", joinedDaysAgo: 1460, office: "lagos" },
-  { key: "sam", name: "Samson Agbo", titles: ["CTO", "Backend"], accessLevel: "admin", workMode: "hybrid", color: "#3906FE", joinedDaysAgo: 1400, office: "lagos", reportsTo: "ada" },
-  { key: "chiamaka", name: "Chiamaka Eze", titles: ["CMO"], accessLevel: "member", workMode: "onsite", color: "#790278", joinedDaysAgo: 1100, office: "lagos", reportsTo: "ada" },
-  { key: "tunde", name: "Tunde Bakare", titles: ["COO"], accessLevel: "member", workMode: "onsite", color: "#0F766E", joinedDaysAgo: 900, office: "lagos", reportsTo: "ada" },
-  { key: "femi", name: "Femi Adebayo", titles: ["Frontend"], accessLevel: "member", workMode: "hybrid", color: "#0EA5E9", joinedDaysAgo: 820, office: "lagos", reportsTo: "sam" },
-  { key: "ngozi", name: "Ngozi Umeh", titles: ["Backend", "DevOps"], accessLevel: "admin", workMode: "onsite", color: "#10B981", joinedDaysAgo: 1000, office: "lagos", reportsTo: "sam" },
-  { key: "kola", name: "Kola Akin", titles: ["UI/UX Designer"], accessLevel: "member", workMode: "onsite", color: "#F59E0B", joinedDaysAgo: 760, office: "lagos", reportsTo: "sam", lateProne: true },
-  { key: "bisi", name: "Bisi Salami", titles: ["Graphics Designer"], accessLevel: "member", workMode: "hybrid", color: "#EF4444", joinedDaysAgo: 540, office: "lagos", reportsTo: "kola" },
-  { key: "seyi", name: "Seyi Lawal", titles: ["SMM"], accessLevel: "member", workMode: "onsite", color: "#EC4899", joinedDaysAgo: 480, office: "lagos", reportsTo: "chiamaka", lateProne: true },
-  { key: "esther", name: "Esther Akpan", titles: ["Product Manager"], accessLevel: "member", workMode: "onsite", color: "#6366F1", joinedDaysAgo: 610, office: "lagos", reportsTo: "sam" },
-  { key: "ifeoma", name: "Ifeoma Nwosu", titles: ["Frontend"], accessLevel: "member", workMode: "hybrid", color: "#14B8A6", joinedDaysAgo: 400, office: "lagos", reportsTo: "femi" },
-  { key: "emeka", name: "Emeka Obi", titles: ["Backend"], accessLevel: "member", workMode: "onsite", color: "#84CC16", joinedDaysAgo: 520, office: "lagos", reportsTo: "ngozi", lateProne: true },
-  { key: "halima", name: "Halima Bello", titles: ["DevOps"], accessLevel: "member", workMode: "remote", color: "#A855F7", joinedDaysAgo: 350, reportsTo: "ngozi" },
-  { key: "daniel", name: "Daniel Etim", titles: ["Backend"], accessLevel: "member", workMode: "remote", color: "#F97316", joinedDaysAgo: 300, reportsTo: "ngozi" },
-  { key: "zainab", name: "Zainab Musa", titles: ["Frontend"], accessLevel: "member", workMode: "remote", color: "#06B6D4", joinedDaysAgo: 210, reportsTo: "femi" },
-  { key: "uche", name: "Uche Okonkwo", titles: ["QA Engineer"], accessLevel: "member", workMode: "onsite", color: "#64748B", joinedDaysAgo: 260, office: "lagos", reportsTo: "sam" },
-  { key: "amaka", name: "Amaka Nnaji", titles: ["Marketer"], accessLevel: "member", workMode: "hybrid", color: "#DB2777", joinedDaysAgo: 330, office: "lagos", reportsTo: "chiamaka" },
-  { key: "bolu", name: "Bolu Ogunleye", titles: ["Content Writer"], accessLevel: "member", workMode: "remote", color: "#B45309", joinedDaysAgo: 190, reportsTo: "chiamaka" },
-  { key: "tobi", name: "Tobi Alade", titles: ["Video Editor"], accessLevel: "member", workMode: "remote", color: "#7C3AED", joinedDaysAgo: 150, reportsTo: "kola" },
-  { key: "funke", name: "Funke Adeyemi", titles: ["HR Officer"], accessLevel: "member", workMode: "onsite", color: "#BE185D", joinedDaysAgo: 700, office: "lagos", reportsTo: "tunde" },
-  { key: "grace", name: "Grace Okon", titles: ["Accountant"], accessLevel: "member", workMode: "hybrid", color: "#059669", joinedDaysAgo: 450, office: "lagos", reportsTo: "tunde" },
-  { key: "yusuf", name: "Yusuf Ibrahim", titles: ["Sales Lead"], accessLevel: "member", workMode: "onsite", color: "#2563EB", joinedDaysAgo: 580, office: "abuja", reportsTo: "tunde" },
-  { key: "kemi", name: "Kemi Oladipo", titles: ["Account Executive"], accessLevel: "member", workMode: "onsite", color: "#E11D48", joinedDaysAgo: 240, office: "abuja", reportsTo: "yusuf", lateProne: true },
-  { key: "musa", name: "Musa Danjuma", titles: ["Customer Success"], accessLevel: "member", workMode: "hybrid", color: "#0891B2", joinedDaysAgo: 280, office: "abuja", reportsTo: "yusuf" },
-  { key: "chidi", name: "Chidi Okeke", titles: ["Support Specialist"], accessLevel: "member", workMode: "onsite", color: "#4D7C0F", joinedDaysAgo: 120, office: "lagos", reportsTo: "yusuf" },
+  { key: "steven", name: "Steven Ekele", email: "steven.ekele@mybizpush.com", titles: ["Backend Engineer", "Chief Operating Officer"], accessLevel: "chief", workMode: "remote", color: "#960095", joinedDaysAgo: 900 },
+  { key: "samson", name: "Samson Agbo", email: "samson.agbo@mybizpush.com", titles: ["Backend Engineer", "Chief Technical Officer", "Chief Risk Officer"], accessLevel: "chief", workMode: "remote", color: "#3906FE", joinedDaysAgo: 1400 },
+  { key: "gift", name: "Gift Amadi", email: "gift.amadi@mybizpush.com", titles: ["Frontend/Mobile Engineer", "Chief Financial Officer"], accessLevel: "chief", workMode: "remote", color: "#0EA5E9", joinedDaysAgo: 1000 },
+  { key: "ifeanyi", name: "Ifeanyi Nwogu", email: "ifeanyi.david@mybizpush.com", titles: ["Backend Engineer"], accessLevel: "member", workMode: "remote", color: "#10B981", joinedDaysAgo: 700, reportsTo: "samson" },
+  { key: "habib", name: "Habib Abdulwasiu", email: "habib.abdulwasiu@mybizpush.com", titles: ["Frontend/Mobile Engineer"], accessLevel: "member", workMode: "remote", color: "#14B8A6", joinedDaysAgo: 600, reportsTo: "samson" },
+  { key: "sandra", name: "Sandra-Ann Ndukwe", email: "sandra.ndukwe@mybizpush.com", titles: ["Administrative Manager", "HR Manager"], accessLevel: "admin", workMode: "onsite", color: "#BE185D", joinedDaysAgo: 800, reportsTo: "steven" },
+  { key: "vincent", name: "Basse Vincent", email: "vincent.bassey@mybizpush.com", titles: ["Graphic Designer"], accessLevel: "member", workMode: "remote", color: "#EF4444", joinedDaysAgo: 500, reportsTo: "sandra" },
+  { key: "sunday", name: "Sunday Richards", email: "sunday.richard@mybizpush.com", titles: ["Product Designer"], accessLevel: "member", workMode: "remote", color: "#F59E0B", joinedDaysAgo: 550, reportsTo: "sandra" },
+  { key: "thobechi", name: "Thobechi Odeh Njoku", email: "thobechi.njoku@mybizpush.com", titles: ["HR Manager"], accessLevel: "member", workMode: "hybrid", color: "#7C2D12", joinedDaysAgo: 400, reportsTo: "steven" },
+  { key: "onyekachi", name: "Onyekachi Ude", email: "onyekachi.ude@mybizpush.com", titles: ["Video Editor"], accessLevel: "member", workMode: "onsite", color: "#7C3AED", joinedDaysAgo: 450, reportsTo: "sandra" },
+  { key: "olivia", name: "Olivia Augustine", email: "olivia.augustine@mybizpush.com", titles: ["Social Media Manager"], accessLevel: "member", workMode: "hybrid", color: "#EC4899", joinedDaysAgo: 480, reportsTo: "sandra" },
+  { key: "joseph", name: "Ezike Joseph", email: "joseph.ezike@mybizpush.com", titles: ["Marketer"], accessLevel: "member", workMode: "onsite", color: "#DB2777", joinedDaysAgo: 420, reportsTo: "sandra" },
+  { key: "teryila", name: "Teryilla Ville", email: "teryila.ville@mybizpush.com", titles: ["Marketer"], accessLevel: "member", workMode: "onsite", color: "#2563EB", joinedDaysAgo: 380, reportsTo: "sandra" },
+  { key: "oluwaseun", name: "Oluwaseun Bashorun", email: "bashorun.oluwaseun@mybizpush.com", titles: ["Media Strategist"], accessLevel: "member", workMode: "hybrid", color: "#790278", joinedDaysAgo: 650, reportsTo: "sandra" },
+  { key: "joy", name: "Joy Ugwu Michael", email: "joy.ugwu@mybizpush.com", titles: ["Receptionist"], accessLevel: "member", workMode: "onsite", color: "#0F766E", joinedDaysAgo: 300, reportsTo: "sandra" },
+  { key: "daniel", name: "Daniel Basil", email: "daniel.kelechi@mybizpush.com", titles: ["Graphic Designer"], accessLevel: "member", workMode: "hybrid", color: "#F97316", joinedDaysAgo: 350, reportsTo: "sandra" },
+  { key: "aliyu", name: "Aliyu Adamu", email: "aliyu.adamu@mybizpush.com", titles: ["Digital Marketer"], accessLevel: "member", workMode: "onsite", color: "#84CC16", joinedDaysAgo: 330, reportsTo: "sandra" },
+  { key: "etinyene", name: "Etinyene Umoh", email: "etinyene.david@mybizpush.com", titles: ["Social Media Manager"], accessLevel: "member", workMode: "onsite", color: "#A855F7", joinedDaysAgo: 320, reportsTo: "sandra" },
+  { key: "destiny", name: "Ekuma Emeka Destiny", email: "emeka.destiny@mybizpush.com", titles: ["Social Media Manager"], accessLevel: "member", workMode: "hybrid", color: "#06B6D4", joinedDaysAgo: 250, reportsTo: "sandra" },
+  { key: "jonathan", name: "Jonathan Abhulimen", email: "jonathan.abhulimen@mybizpush.com", titles: ["Media Broadcaster"], accessLevel: "member", workMode: "onsite", color: "#64748B", joinedDaysAgo: 200, reportsTo: "sandra" },
 ];
 
+// Departments as the staff list describes them.
 export const DEPARTMENTS = [
-  { slug: "executive", name: "Executive", description: "Strategy, leadership, and operations.", head: "ada", members: ["ada", "sam", "chiamaka", "tunde"] },
-  { slug: "dev", name: "Dev", description: "Engineering, infrastructure, and product platform.", head: "sam", members: ["sam", "femi", "ngozi", "kola", "esther", "ifeoma", "emeka", "halima", "daniel", "zainab", "uche"] },
-  { slug: "marketing", name: "Marketing", description: "Growth, social media, and campaigns.", head: "chiamaka", members: ["chiamaka", "seyi", "amaka", "bolu"] },
-  { slug: "creatives", name: "Creatives", description: "Design, video, and brand systems.", head: "kola", members: ["kola", "bisi", "tobi"] },
-  { slug: "hr", name: "People and Operations", description: "HR, finance, office and compliance.", head: "tunde", members: ["tunde", "funke", "grace"] },
-  { slug: "sales", name: "Sales and Support", description: "Merchant acquisition, partnerships and customer success.", head: "yusuf", members: ["yusuf", "kemi", "musa", "chidi"] },
+  { slug: "development", name: "Development", description: "Backend, frontend and mobile engineering.", head: "samson", members: ["samson", "steven", "gift", "ifeanyi", "habib"] },
+  { slug: "design", name: "Design and Media", description: "Graphic design, product design, video and broadcast.", head: "sunday", members: ["sunday", "vincent", "daniel", "onyekachi", "jonathan"] },
+  { slug: "marketing", name: "Marketing", description: "Marketing, social media and media strategy.", head: "oluwaseun", members: ["oluwaseun", "olivia", "joseph", "teryila", "aliyu", "etinyene", "destiny"] },
+  { slug: "hr", name: "Administration and HR", description: "Administration, people and front desk.", head: "sandra", members: ["sandra", "thobechi", "joy"] },
 ];
 
-export const TEAMS = [
-  { slug: "mobile-squad", name: "Mobile Squad", description: "Builds the MyBizPush Workspace mobile app.", lead: "femi", members: ["femi", "ifeoma", "zainab", "kola", "uche"], projects: ["Workspace Mobile App"] },
-  { slug: "platform-core", name: "Platform Core", description: "APIs, infrastructure and reliability across products.", lead: "ngozi", members: ["ngozi", "emeka", "daniel", "halima"], projects: ["Platform", "Public API", "Hyparrow Roadmap"] },
-  { slug: "growth-pod", name: "Growth Pod", description: "Acquisition, content and lifecycle marketing.", lead: "seyi", members: ["seyi", "amaka", "bolu", "bisi"], projects: ["Q4 Launch", "Womaney Roadmap"] },
-  { slug: "product-squad", name: "Product Squad", description: "Ships product roadmaps across the portfolio.", lead: "daniel", members: ["daniel", "emeka", "zainab", "grace"], projects: ["Hempay Roadmap", "Esthipay Roadmap"] },
-  { slug: "people-ops", name: "People Ops", description: "Hiring, onboarding, policies and attendance.", lead: "funke", members: ["funke", "tunde", "grace"], projects: ["People Ops Rollout"] },
-];
+export const TEAMS: { slug: string; name: string; description: string; lead: string; members: string[]; projects: string[] }[] = [];
 
 export const LABELS = [
   { name: "bug", color: "#EF4444" },
@@ -178,84 +111,14 @@ export interface ProjectSpec {
   tasks: string[];
 }
 
-export const PROJECTS: ProjectSpec[] = [
-  {
-    name: "Platform", department: "dev", manager: "sam", progress: 62,
-    description: "Core internal platform and API.", techStack: "Node.js + TypeScript (Express, Sequelize, Postgres, Redis)",
-    members: ["femi", "ngozi", "emeka", "uche", "kola"], labels: ["backend", "frontend", "bug"],
-    tasks: [
-      "Implement task Kanban board", "Notifications inbox", "Migrate session store to Redis cluster", "Audit log filters by actor and scope",
-      "Fix duplicate WhatsApp webhook deliveries", "Bulk import contacts from CSV", "Dashboard load time under 2 seconds", "Role based menu visibility",
-    ],
-  },
-  {
-    name: "Public API", department: "dev", manager: "ngozi", progress: 35,
-    description: "External-facing API and SDKs.", techStack: "Node.js + TypeScript, OpenAPI 3.1",
-    members: ["emeka", "daniel", "halima"], labels: ["backend", "infra"],
-    tasks: [
-      "Rate limit middleware", "Publish OpenAPI spec for v1", "API keys with scoped permissions", "Webhook signing and retries",
-      "JavaScript SDK first release", "Usage metering per API key", "Sandbox environment for partners",
-    ],
-  },
-  {
-    name: "Q4 Launch", department: "marketing", manager: "chiamaka", progress: 48,
-    description: "Multi-channel Q4 product launch.",
-    members: ["seyi", "amaka", "bolu", "bisi", "tobi", "yusuf"], labels: ["content", "design"],
-    tasks: [
-      "Launch landing page copy", "Black Friday email sequence", "Instagram reels for Growth plan", "Partner webinar",
-      "Customer story video", "Paid social budget plan for December", "Press kit and founder quotes", "Referral program terms",
-    ],
-  },
-  {
-    name: "Workspace Mobile App", department: "dev", manager: "femi", progress: 71,
-    description: "React Native app for staff: tasks, chat, calendar, attendance.", techStack: "React Native + Expo, TypeScript, WatermelonDB sync",
-    members: ["ifeoma", "zainab", "kola", "uche", "esther"], labels: ["mobile", "frontend", "bug"],
-    tasks: [
-      "Offline sync conflict banner", "QR check-in screen", "Chat thread view with reactions", "Calendar week view polish",
-      "Push notification deep links", "Task review flow on mobile", "Crash on Android 10 when opening attachments", "Workspace switcher sheet",
-      "Dark mode contrast fixes",
-    ],
-  },
-  {
-    name: "People Ops Rollout", department: "hr", manager: "funke", progress: 40,
-    description: "Moving HR records, leave and attendance into Workspace.",
-    members: ["tunde", "grace", "esther"], labels: ["content"],
-    tasks: [
-      "Import staff records from spreadsheet", "Leave policy document for review", "Office QR screens for Lagos and Abuja", "Onboarding checklist template",
-      "Attendance report for November", "Appraisal cycle setup for Q4",
-    ],
-  },
-  {
-    name: "Brand Refresh", department: "creatives", manager: "kola", progress: 78,
-    description: "Brand guidelines, identity refresh.",
-    members: ["bisi", "tobi", "chiamaka"], labels: ["design"],
-    tasks: [
-      "Final logo lockups and spacing rules", "Gradient button and color tokens", "Icon set for Workspace modules", "Brand guidelines PDF",
-      "Office wall graphics for Lagos HQ", "Email signature templates",
-    ],
-  },
-  ...PRODUCTS.map((product, index): ProjectSpec => ({
-    name: `${product.name} Roadmap`,
-    product: product.slug,
-    department: "dev",
-    manager: product.owner,
-    progress: 20 + ((index * 17) % 60),
-    description: `Planned work for ${product.name} this quarter.`,
-    members: product.members.map(([person]) => person).filter((person) => person !== product.owner),
-    labels: ["backend", "frontend", "bug"],
-    tasks: [
-      `${product.name} quarterly roadmap review`, `${product.name} onboarding flow improvements`, `${product.name} release notes`,
-      `${product.name} bug triage`, `${product.name} usage analytics dashboard`, `${product.name} QA regression pass`,
-    ],
-  })),
-];
+export const PROJECTS: ProjectSpec[] = [];
 
-export const CUSTOM_TITLES = ["Product Manager", "QA Engineer", "Content Writer", "HR Officer", "Accountant", "Sales Lead", "Account Executive", "Customer Success", "Support Specialist"];
+export const CUSTOM_TITLES = [
+  "Backend Engineer", "Frontend/Mobile Engineer", "Chief Operating Officer", "Chief Technical Officer", "Chief Risk Officer", "Chief Financial Officer",
+  "Administrative Manager", "HR Manager", "Graphic Designer", "Product Designer", "Video Editor", "Social Media Manager", "Marketer",
+  "Media Strategist", "Receptionist", "Digital Marketer", "Media Broadcaster","Product Manager", "QA Engineer", "Content Writer", "HR Officer", "Accountant", "Sales Lead", "Account Executive", "Customer Success", "Support Specialist"];
 
-export const ROLE_ASSIGNMENTS = [
-  { role: "hr_officer", person: "funke", scope: "organization" as const },
-  { role: "product_manager", person: "esther", scope: "product" as const, product: "plemuz" },
-  { role: "email_marketer", person: "amaka", scope: "product" as const, product: "plemuz" },
-  { role: "reviewer", person: "uche", scope: "product" as const, product: "conifer" },
-  { role: "reviewer", person: "uche", scope: "product" as const, product: "hyparrow" },
+export const ROLE_ASSIGNMENTS: { role: string; person: string; scope: "organization" | "product"; product?: string }[] = [
+  { role: "hr_officer", person: "sandra", scope: "organization" },
+  { role: "hr_officer", person: "thobechi", scope: "organization" },
 ];

@@ -3,7 +3,9 @@ import { z } from "zod";
 import { asyncHandler } from "../../lib/errors";
 import { requireAuth } from "../../middleware/auth";
 import { validateBody } from "../../middleware/validate";
+import { Task, User } from "../../models";
 import { taskCreateFields, taskStatusSchema, taskUpdateFields } from "../tasks/tasks.schemas";
+import { assertRealisticWorkload } from "../tasks/task.workload";
 import { issuesService, tasksService, type makeWorkItemService, type WorkItemCreateInput } from "./workitems.service";
 
 const STATUS = z.enum(["todo", "in_progress", "in_review", "blocked", "done"]);
@@ -52,6 +54,16 @@ const docSchema = z.object({
 
 const isMobile = (req: Request) => req.get("x-client")?.toLowerCase() === "mobile";
 
+// For an edit, the check uses whatever the edit leaves in place: new assignees with the old date, or the reverse.
+async function workloadAfterEdit(taskId: string, body: { assigneeIds?: string[]; dueDate?: string | null; overrideWorkload?: boolean }) {
+  if (body.assigneeIds === undefined && body.dueDate === undefined) return;
+  const task = await Task.findByPk(taskId, { attributes: ["id", "dueDate"], include: [{ model: User, as: "assignees", attributes: ["id"], through: { attributes: [] } }] });
+  if (!task) return;
+  const assigneeIds = body.assigneeIds ?? ((task.get("assignees") as User[] | undefined) ?? []).map((u) => u.id);
+  const dueDate = body.dueDate !== undefined ? body.dueDate : task.dueDate ? new Date(task.dueDate).toISOString() : null;
+  await assertRealisticWorkload({ assigneeIds, dueDate, overrideWorkload: body.overrideWorkload }, taskId);
+}
+
 // One router shape for both tasks and issues.
 function makeWorkItemRouter(service: ReturnType<typeof makeWorkItemService>, withSeverity: boolean) {
   const router = Router();
@@ -72,10 +84,12 @@ function makeWorkItemRouter(service: ReturnType<typeof makeWorkItemService>, wit
   }));
 
   router.post("/", validateBody(create), asyncHandler(async (req, res) => {
+    if (!withSeverity) await assertRealisticWorkload(req.body);
     res.status(201).json({ item: await service.create(req.body as WorkItemCreateInput, req.auth!.sub, { strict: isMobile(req) }) });
   }));
 
   router.patch("/:id", validateBody(update), asyncHandler(async (req, res) => {
+    if (!withSeverity) await workloadAfterEdit(req.params.id!, req.body);
     res.json({ item: await service.update(req.params.id!, req.body, req.auth!.sub, { strict: isMobile(req) }) });
   }));
 

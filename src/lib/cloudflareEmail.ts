@@ -34,6 +34,24 @@ async function rules(): Promise<Rule[]> {
 
 const addressOf = (rule: Rule) => rule.matchers.find((m) => m.type === "literal" && m.field === "to")?.value?.toLowerCase();
 
+// Points a role address at the same inboxes as its holder's own address, creating the rule if needed.
+export async function forwardRoleAddress(roleAddress: string, holderEmail: string): Promise<RoutingMove> {
+  if (!configured()) return "not_configured";
+  try {
+    const existing = await rules();
+    const holderRule = existing.find((rule) => addressOf(rule) === holderEmail.toLowerCase() && rule.enabled);
+    if (!holderRule) return "no_rule";
+    const roleRule = existing.find((rule) => addressOf(rule) === roleAddress.toLowerCase());
+    const body = { name: `Position: ${roleAddress}`, enabled: true, matchers: [{ type: "literal", field: "to", value: roleAddress }], actions: holderRule.actions };
+    if (roleRule) await call(`/rules/${roleRule.id}`, { method: "PUT", body: JSON.stringify({ ...body, priority: roleRule.priority }) });
+    else await call("/rules", { method: "POST", body: JSON.stringify(body) });
+    return "moved";
+  } catch (err) {
+    console.error("[cloudflare] role address update failed", (err as Error).message);
+    return "failed";
+  }
+}
+
 export async function moveRoutingRule(from: string, to: string): Promise<RoutingMove> {
   if (!configured()) return "not_configured";
   try {
