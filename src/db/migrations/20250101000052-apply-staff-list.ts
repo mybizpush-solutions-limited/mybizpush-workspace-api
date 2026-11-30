@@ -4,8 +4,8 @@ import { CUSTOM_TITLES, PEOPLE } from "../seed/data";
 
 // Accounts that signed in with a role address before positions existed, moved to the person's own address.
 const MOVED_LOGINS: Record<string, string> = {
-  "cro@mybizpush.com": "steven.ekele@mybizpush.com",
-  "coo@mybizpush.com": "steven.ekele@mybizpush.com",
+  "cro@mybizpush.com": "stephen.ekele@mybizpush.com",
+  "coo@mybizpush.com": "stephen.ekele@mybizpush.com",
   "cto@mybizpush.com": "samson.agbo@mybizpush.com",
   "cfo@mybizpush.com": "gift.amadi@mybizpush.com",
 };
