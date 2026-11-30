@@ -28,8 +28,9 @@ export const rolesService = {
   // spelling (so "frontend" is stored as "Frontend"), de-duplicated. Throws on
   // any role that isn't in the catalog. Used by both self-service (/me) and the
   // exec setRoles path so storage never drifts.
-  async normalize(roles: string[]): Promise<string[]> {
-    const byLower = new Map((await this.list()).map((r) => [r.toLowerCase(), r]));
+  // Titles must come from the catalog, except ones the person already holds, so an old title doesn't block saving.
+  async normalize(roles: string[], alreadyHeld: string[] = []): Promise<string[]> {
+    const byLower = new Map([...alreadyHeld, ...(await this.list())].map((r) => [r.toLowerCase(), r]));
     const out: string[] = [];
     const seen = new Set<string>();
     const invalid: string[] = [];
