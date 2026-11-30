@@ -120,7 +120,7 @@ export const usersService = {
   async setRoles(targetId: string, roles: string[]): Promise<PublicUser> {
     const user = await User.findByPk(targetId);
     if (!user) throw notFound("User not found");
-    user.roles = await rolesService.normalize(roles);
+    user.roles = await rolesService.normalize(roles, user.roles ?? []);
     await user.save();
     return (await usersRepo.publicById(targetId))!;
   },
