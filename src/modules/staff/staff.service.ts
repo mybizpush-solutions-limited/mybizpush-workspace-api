@@ -84,6 +84,7 @@ export const staffService = {
     patch: {
       name?: string;
       phone?: string | null;
+      personalEmail?: string | null;
       employeeId?: string | null;
       employmentStatus?: EmploymentStatus;
       dateJoined?: string | null;
@@ -99,10 +100,15 @@ export const staffService = {
       const taken = await User.count({ where: { employeeId: patch.employeeId, id: { [Op.ne]: id } } });
       if (taken) throw conflict("That employee ID is already used");
     }
+    if (patch.personalEmail) {
+      const taken = await User.count({ where: { [Op.or]: [{ secondaryEmail: patch.personalEmail }, { email: patch.personalEmail }], id: { [Op.ne]: id } } });
+      if (taken) throw conflict("That personal email belongs to someone else");
+    }
     await User.update(
       {
         ...(patch.name !== undefined ? { name: patch.name.trim() } : {}),
         ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
+        ...(patch.personalEmail !== undefined ? { secondaryEmail: patch.personalEmail } : {}),
         ...(patch.employeeId !== undefined ? { employeeId: patch.employeeId } : {}),
         ...(patch.employmentStatus !== undefined ? { employmentStatus: patch.employmentStatus } : {}),
         ...(patch.dateJoined !== undefined ? { dateJoined: patch.dateJoined } : {}),
