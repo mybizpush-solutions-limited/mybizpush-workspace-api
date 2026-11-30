@@ -55,7 +55,7 @@ export interface PersonSpec {
 
 // The real MyBizPush team. Everyone else the seed once created is suspended by seedPeople.
 export const PEOPLE: PersonSpec[] = [
-  { key: "stephen", name: "Stephen Ekele", email: "steven.ekele@mybizpush.com", titles: ["Backend Engineer", "Chief Operating Officer"], accessLevel: "chief", workMode: "remote", color: "#960095", joinedDaysAgo: 900 },
+  { key: "stephen", name: "Stephen Ekele", email: "stephen.ekele@mybizpush.com", titles: ["Backend Engineer", "Chief Operating Officer"], accessLevel: "chief", workMode: "remote", color: "#960095", joinedDaysAgo: 900 },
   { key: "samson", name: "Samson Agbo", email: "samson.agbo@mybizpush.com", titles: ["Backend Engineer", "Chief Technical Officer", "Chief Risk Officer"], accessLevel: "chief", workMode: "remote", color: "#3906FE", joinedDaysAgo: 1400 },
   { key: "gift", name: "Gift Amadi", email: "gift.amadi@mybizpush.com", titles: ["Frontend/Mobile Engineer", "Chief Financial Officer"], accessLevel: "chief", workMode: "remote", color: "#0EA5E9", joinedDaysAgo: 1000 },
   { key: "ifeanyi", name: "Ifeanyi Nwogu", email: "ifeanyi.david@mybizpush.com", titles: ["Backend Engineer"], accessLevel: "member", workMode: "remote", color: "#10B981", joinedDaysAgo: 700, reportsTo: "samson" },
