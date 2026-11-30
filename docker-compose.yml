@@ -36,8 +36,8 @@ services:
       PORT: "4000"
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/mybizpush_dev_space
       REDIS_URL: redis://redis:6379
-      # true for one start to load the staff list; leave false otherwise.
-      RUN_SEED: ${RUN_SEED:-false}
+      # Seeds the staff list on start. Create-only, so edits made in the app are kept; set false to skip.
+      RUN_SEED: ${RUN_SEED:-true}
     ports:
       - "4000:4000"
     # Dumps too large for Cloudinary live here — a named volume so they survive

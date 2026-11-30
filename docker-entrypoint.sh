@@ -4,10 +4,10 @@ set -e
 echo "→ Running database migrations…"
 npm run migrate
 
-# One-off: set RUN_SEED=true for a single start to load the staff list, then turn it off again.
+# Adds any missing staff, positions, departments and products. Create-only, so app edits survive. RUN_SEED=false skips it.
 if [ "$RUN_SEED" = "true" ]; then
   echo "→ Seeding staff, positions, departments and products…"
-  node dist/db/seed.js
+  node dist/db/seed.js || echo "→ Seeding failed; starting anyway. Check the log above."
 fi
 
 echo "→ Starting MyBizPush Dev Space API…"
