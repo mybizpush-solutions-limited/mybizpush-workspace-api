@@ -23,6 +23,7 @@ export const invitationsPublicRouter = Router();
 const profileSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   phone: z.string().trim().max(32).nullable().optional(),
+  personalEmail: z.string().trim().toLowerCase().email().max(254).nullable().optional(),
   employeeId: z.string().trim().max(40).nullable().optional(),
   employmentStatus: z.enum(EMPLOYMENT_STATUSES).optional(),
   dateJoined: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
