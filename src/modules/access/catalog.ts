@@ -70,7 +70,7 @@ export const SEED_ROLES: SeedRole[] = [
     description: "Manage the organization, reports and meetings",
     system: true,
     defaultScope: "organization",
-    permissions: ALL_PERMISSIONS.filter((p) => !["role.manage", "staff.suspend", "hr.edit", "query.view", "hr.view"].includes(p)),
+    permissions: ALL_PERMISSIONS.filter((p) => !["role.manage", "hr.edit", "query.view", "hr.view"].includes(p)),
   },
   {
     key: "admin",
@@ -117,6 +117,11 @@ export const SEED_ROLES: SeedRole[] = [
     permissions: [...orgWork, "staff.create", "staff.edit", "staff.approve_changes", "staff.suspend", "staff.export", "staff.import", "hr.view", "hr.edit", "query.issue", "query.review", "query.resolve", "query.view", "attendance.view", "attendance.manage", "announcement.draft", "announcement.publish", "event.create", "event.edit", "event.delete"],
   },
   { key: "email_marketer", name: "Email marketer", description: "Leads and campaigns for a product", system: false, defaultScope: "product", permissions: [...work, "campaign.create", "campaign.import", "campaign.send", "campaign.view", "content.create"] },
+  { key: "creative", name: "Creative", description: "Designs, video and broadcast work", system: false, defaultScope: "organization", permissions: [...orgWork, "content.create"] },
+  { key: "social_media", name: "Social media", description: "Posts and publishes for the products", system: false, defaultScope: "organization", permissions: [...orgWork, "content.create", "content.publish", "campaign.view"] },
+  { key: "content_lead", name: "Content lead", description: "Approves content before it goes out", system: false, defaultScope: "organization", permissions: ["content.approve"] },
+  { key: "marketer", name: "Marketer", description: "Campaigns, leads and marketing content", system: false, defaultScope: "organization", permissions: [...orgWork, "campaign.create", "campaign.import", "campaign.send", "campaign.view", "content.create"] },
+  { key: "front_desk", name: "Front desk", description: "Sees who is in the office", system: false, defaultScope: "organization", permissions: [...orgWork, "attendance.view"] },
 ];
 
 // Access level -> system role key (parity with requireAccessLevel).

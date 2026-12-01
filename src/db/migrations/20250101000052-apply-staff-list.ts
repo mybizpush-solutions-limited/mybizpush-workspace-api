@@ -1,6 +1,7 @@
 import { QueryTypes } from "sequelize";
 import type { Migration } from "../umzug";
 import { CUSTOM_TITLES, PEOPLE } from "../seed/data";
+import { isOrgManager } from "../../models";
 
 // Accounts that signed in with a role address before positions existed, moved to the person's own address.
 const MOVED_LOGINS: Record<string, string> = {
@@ -57,7 +58,7 @@ export const up: Migration = async ({ context: qi }) => {
               status = 'active',
               updated_at = now()
         WHERE lower(email) = lower(:email)`,
-      { replacements: { name: person.name, workMode: person.workMode, titles: person.titles, accessLevel: person.accessLevel, chief: person.accessLevel === "chief", email: person.email } },
+      { replacements: { name: person.name, workMode: person.workMode, titles: person.titles, accessLevel: person.accessLevel, chief: isOrgManager(person.accessLevel), email: person.email } },
     );
   }
 
