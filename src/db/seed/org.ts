@@ -11,6 +11,7 @@ import {
   Project,
   Team,
   User,
+  isOrgManager,
 } from "../../models";
 import { hashPassword } from "../../lib/password";
 import { rolesService } from "../../modules/roles/roles.service";
@@ -25,7 +26,7 @@ export async function seedPeople(ctx: SeedContext): Promise<void> {
       name: spec.name,
       roles: await rolesService.normalize(spec.titles),
       accessLevel: spec.accessLevel,
-      chiefBadge: spec.accessLevel === "chief",
+      chiefBadge: isOrgManager(spec.accessLevel),
       workMode: spec.workMode,
       onboarded: true,
     };
