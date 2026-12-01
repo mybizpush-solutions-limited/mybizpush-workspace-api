@@ -9,6 +9,7 @@ import {
 import { badRequest, forbidden, notFound } from "../../lib/errors";
 import { tasksService } from "../workitems/workitems.service";
 import { canManageProject, manageableProjectIds, type Auth } from "../../lib/permissions";
+import { can } from "../access/engine";
 import {
   BlogChannelClient,
   type AdInput,
@@ -52,6 +53,16 @@ function serializeEditor(e: BlogEditor) {
   };
 }
 
+// Content roles (Marketer, Social media, Creative) can write on every blog; publishers also approve.
+async function contentRole(projectId: string, auth: Auth): Promise<BlogEditorRole | null> {
+  const scope = { type: "project" as const, id: projectId };
+  if (await can(auth, "content.publish", scope)) return "publisher";
+  if (await can(auth, "content.create", scope)) return "editor";
+  return null;
+}
+
+const stronger = (a: BlogEditorRole | null | undefined, b: BlogEditorRole | null | undefined) => (a === "publisher" || b === "publisher" ? "publisher" : a ?? b ?? null);
+
 // What the signed-in user may do on this project's blog. Anyone who can manage
 // the project (PM / department head / exec) is implicitly a publisher — they
 // appoint the editors, so gating them out of their own blog would be absurd.
@@ -62,8 +73,9 @@ async function resolveAccess(
   const canAssign = await canManageProject(projectId, auth);
   if (canAssign) return { role: "publisher", canAssign: true };
   const editor = await BlogEditor.findOne({ where: { projectId, userId: auth.sub } });
-  if (!editor) throw forbidden("You're not assigned to manage this project's blog");
-  return { role: editor.role, canAssign: false };
+  const role = stronger(editor?.role, await contentRole(projectId, auth));
+  if (!role) throw forbidden("You're not assigned to manage this project's blog");
+  return { role, canAssign: false };
 }
 
 async function actorFor(auth: Auth, role: BlogEditorRole): Promise<ChannelActor> {
@@ -258,7 +270,7 @@ export const blogsService = {
       const channel = channelByProject.get(project.id) ?? null;
       const canAssign = canManage(project.id);
       // Managers are implicitly publishers on their own project's blog.
-      const role = canAssign ? "publisher" : assigned.get(project.id);
+      const role = canAssign ? "publisher" : stronger(assigned.get(project.id), channel ? await contentRole(project.id, auth) : null);
       if (!role) continue; // no relationship to this project's blog at all
       // Someone assigned as an editor before the channel exists has nothing to
       // do yet — only managers see the not-yet-connected entry.
