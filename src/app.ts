@@ -46,6 +46,7 @@ import { tasksExtRouter } from "./modules/tasks/tasks.routes";
 import { groupsRouter } from "./modules/groups/groups.routes";
 import { conversationsRouter, messagesRouter } from "./modules/chat/chat.routes";
 import { announcementsRouter } from "./modules/announcements/announcements.routes";
+import { mailRouter } from "./modules/mail/mail.routes";
 import { emailWebhookRouter, marketingRouter, trackingRouter } from "./modules/marketing/marketing.routes";
 import { gmailRouter, integrationsRouter, productGithubRouter } from "./modules/integrations/integrations.routes";
 import { metaRouter, organizationRouter } from "./modules/organization/organization.routes";
@@ -107,6 +108,7 @@ export function createApp() {
   v1.use("/conversations", conversationsRouter);
   v1.use("/messages", messagesRouter);
   v1.use("/announcements", announcementsRouter);
+  v1.use("/mail", mailRouter);
   v1.use("/queries", queriesRouter);
   v1.use("/targets", targetsRouter);
   v1.use("/appraisals", appraisalsRouter);
