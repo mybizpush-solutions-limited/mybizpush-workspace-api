@@ -5,6 +5,7 @@ import { enqueue } from "../../jobs/queues";
 import { AppError, badRequest, forbidden, notFound } from "../../lib/errors";
 import {
   CLOSED_TASK_STATUSES,
+  Product,
   Project,
   REVIEW_TASK_STATUSES,
   Task,
@@ -552,9 +553,18 @@ export const tasksWorkflow = {
       limit: q.limit ?? 100,
       offset: q.offset ?? 0,
     });
-    // Lists show each task under its project's icon, so carry the few project fields they need.
-    const projects = await Project.findAll({ where: { id: [...new Set(rows.map((t) => t.projectId))] }, attributes: ["id", "name", "avatarUrl"] });
-    const byId = new Map(projects.map((p) => [p.id, { id: p.id, name: p.name, avatarUrl: p.avatarUrl ?? null }]));
-    return rows.map((t) => ({ ...serializeWorkItem(t, "task"), project: byId.get(t.projectId) ?? null }));
+    // Lists show the assignee's photo with the product's logo as a badge, so carry the few fields they need.
+    const projects = await Project.findAll({ where: { id: [...new Set(rows.map((t) => t.projectId))] }, attributes: ["id", "name", "avatarUrl", "productId"] });
+    const productIds = [...new Set(projects.map((p) => p.productId).filter((id): id is string => Boolean(id)))];
+    const products = productIds.length ? await Product.findAll({ where: { id: productIds }, attributes: ["id", "name", "logoUrl", "tint"] }) : [];
+    const productById = new Map(products.map((p) => [p.id, { id: p.id, name: p.name, logoUrl: p.logoUrl ?? null, tint: p.tint ?? null }]));
+    const byId = new Map(projects.map((p) => [p.id, { id: p.id, name: p.name, avatarUrl: p.avatarUrl ?? null, product: p.productId ? productById.get(p.productId) ?? null : null }]));
+    const assigneeIds = [...new Set(rows.flatMap((t) => ((t.get("assignees") as User[] | undefined) ?? []).map((u) => u.id)))];
+    const people = assigneeIds.length ? await User.findAll({ where: { id: assigneeIds }, attributes: ["id", "name", "avatarUrl", "avatarColor"] }) : [];
+    const personById = new Map(people.map((u) => [u.id, { id: u.id, name: u.name, avatarUrl: u.avatarUrl ?? null, avatarColor: u.avatarColor }]));
+    return rows.map((t) => {
+      const item = serializeWorkItem(t, "task");
+      return { ...item, project: byId.get(t.projectId) ?? null, assignees: item.assigneeIds.map((id) => personById.get(id)).filter(Boolean) };
+    });
   },
 };
