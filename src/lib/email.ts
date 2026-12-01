@@ -10,6 +10,11 @@ export interface SendEmailInput {
   subject: string;
   html: string;
   text?: string;
+  from?: string;
+  cc?: string[];
+  bcc?: string[];
+  replyTo?: string;
+  attachments?: { filename: string; content: Buffer; contentType?: string }[];
 }
 
 export async function sendEmail(input: SendEmailInput): Promise<void> {
@@ -21,11 +26,15 @@ export async function sendEmail(input: SendEmailInput): Promise<void> {
   // (unverified sending domain, bad key, etc.) — so we must inspect `error`
   // explicitly, otherwise failed sends look successful.
   const { data, error } = await resend.emails.send({
-    from: env.EMAIL_FROM,
+    from: input.from ?? env.EMAIL_FROM,
     to: input.to,
     subject: input.subject,
     html: input.html,
     text: input.text,
+    ...(input.cc?.length ? { cc: input.cc } : {}),
+    ...(input.bcc?.length ? { bcc: input.bcc } : {}),
+    ...(input.replyTo ? { replyTo: input.replyTo } : {}),
+    ...(input.attachments?.length ? { attachments: input.attachments.map((a) => ({ filename: a.filename, content: a.content, ...(a.contentType ? { contentType: a.contentType } : {}) })) } : {}),
   });
   const recipients = Array.isArray(input.to) ? input.to.join(", ") : input.to;
   if (error) {
