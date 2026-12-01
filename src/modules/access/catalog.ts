@@ -81,7 +81,7 @@ export const SEED_ROLES: SeedRole[] = [
     defaultScope: "organization",
     permissions: [...orgWork, "database.manage", "integration.manage", "staff.view", "staff.approve_changes", "audit.view", "report.generate", "mail.send"],
   },
-  { key: "member", name: "Member", description: "Default for every staff member", system: true, defaultScope: "organization", permissions: [...orgWork, "staff.view", "department.view", "team.view", "product.view", "project.view"] },
+  { key: "member", name: "Member", description: "Default for every staff member", system: true, defaultScope: "organization", permissions: [...orgWork, "staff.view", "department.view", "team.view", "product.view", "project.view", "mail.send"] },
   {
     key: "product_manager",
     name: "Product manager",

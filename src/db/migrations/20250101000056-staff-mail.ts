@@ -1,9 +1,9 @@
 import type { Migration } from "../umzug";
 import { addRolePermissions, removeRolePermissions } from "../migration-helpers";
 
-const SENDERS = { chief: ["mail.send"], admin: ["mail.send"], hr_officer: ["mail.send"] };
+const SENDERS = { member: ["mail.send"], chief: ["mail.send"], admin: ["mail.send"], hr_officer: ["mail.send"] };
 
-// Chiefs, admins and HR can email staff from the app.
+// Every staff member can email colleagues from the app.
 export const up: Migration = async ({ context: qi }) => {
   await addRolePermissions(qi, SENDERS);
 };
