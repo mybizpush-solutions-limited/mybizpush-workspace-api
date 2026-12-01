@@ -37,6 +37,7 @@ export const CATALOG: Resource[] = [
   { resource: "database", label: "Databases", actions: { manage: "Manage" } },
   { resource: "role", label: "Roles and permissions", actions: { view: "View", manage: "Manage", assign: "Assign" } },
   { resource: "audit", label: "Audit log", actions: { view: "View" } },
+  { resource: "mail", label: "Staff email", actions: { send: "Email staff, with attachments and copies" } },
 ];
 
 export const ALL_PERMISSIONS: string[] = CATALOG.flatMap((r) => Object.keys(r.actions).map((a) => `${r.resource}.${a}`));
@@ -78,9 +79,9 @@ export const SEED_ROLES: SeedRole[] = [
     description: "Operations, databases and integrations",
     system: true,
     defaultScope: "organization",
-    permissions: [...orgWork, "database.manage", "integration.manage", "staff.view", "staff.approve_changes", "audit.view", "report.generate"],
+    permissions: [...orgWork, "database.manage", "integration.manage", "staff.view", "staff.approve_changes", "audit.view", "report.generate", "mail.send"],
   },
-  { key: "member", name: "Member", description: "Default for every staff member", system: true, defaultScope: "organization", permissions: [...orgWork, "staff.view", "department.view", "team.view", "product.view", "project.view"] },
+  { key: "member", name: "Member", description: "Default for every staff member", system: true, defaultScope: "organization", permissions: [...orgWork, "staff.view", "department.view", "team.view", "product.view", "project.view", "mail.send"] },
   {
     key: "product_manager",
     name: "Product manager",
@@ -114,7 +115,7 @@ export const SEED_ROLES: SeedRole[] = [
     description: "Staff records, queries and appraisals",
     system: false,
     defaultScope: "organization",
-    permissions: [...orgWork, "staff.create", "staff.edit", "staff.approve_changes", "staff.suspend", "staff.export", "staff.import", "hr.view", "hr.edit", "query.issue", "query.review", "query.resolve", "query.view", "attendance.view", "attendance.manage", "announcement.draft", "announcement.publish", "event.create", "event.edit", "event.delete"],
+    permissions: [...orgWork, "staff.create", "staff.edit", "staff.approve_changes", "mail.send", "staff.suspend", "staff.export", "staff.import", "hr.view", "hr.edit", "query.issue", "query.review", "query.resolve", "query.view", "attendance.view", "attendance.manage", "announcement.draft", "announcement.publish", "event.create", "event.edit", "event.delete"],
   },
   { key: "email_marketer", name: "Email marketer", description: "Leads and campaigns for a product", system: false, defaultScope: "product", permissions: [...work, "campaign.create", "campaign.import", "campaign.send", "campaign.view", "content.create"] },
   { key: "creative", name: "Creative", description: "Designs, video and broadcast work", system: false, defaultScope: "organization", permissions: [...orgWork, "content.create"] },

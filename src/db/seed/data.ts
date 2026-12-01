@@ -38,6 +38,7 @@ export const POSITIONS = [
   { title: "Chief Risk Officer", email: "cro@mybizpush.com", holder: "samson" },
   { title: "Chief Financial Officer", email: "cfo@mybizpush.com", holder: "gift" },
   { title: "Chief Operating Officer", email: "coo@mybizpush.com", holder: "stephen" },
+  { title: "Chief Information Officer", email: "cio@mybizpush.com", holder: "ifeanyi" },
 ];
 
 export interface PersonSpec {
@@ -55,10 +56,11 @@ export interface PersonSpec {
 
 // The real MyBizPush team. Everyone else the seed once created is suspended by seedPeople.
 export const PEOPLE: PersonSpec[] = [
+  { key: "andrew", name: "Andy Suek", email: "ceo@mybizpush.com", titles: ["Chief Executive Officer"], accessLevel: "chief", workMode: "remote", color: "#1E293B", joinedDaysAgo: 1500 },
   { key: "stephen", name: "Stephen Ekele", email: "stephen.ekele@mybizpush.com", titles: ["Backend Engineer", "Chief Operating Officer"], accessLevel: "executive_admin", workMode: "remote", color: "#960095", joinedDaysAgo: 900 },
   { key: "samson", name: "Samson Agbo", email: "samson.agbo@mybizpush.com", titles: ["Backend Engineer", "Chief Technical Officer", "Chief Risk Officer"], accessLevel: "chief", workMode: "remote", color: "#3906FE", joinedDaysAgo: 1400 },
   { key: "gift", name: "Gift Amadi", email: "gift.amadi@mybizpush.com", titles: ["Frontend/Mobile Engineer", "Chief Financial Officer"], accessLevel: "chief", workMode: "remote", color: "#0EA5E9", joinedDaysAgo: 1000 },
-  { key: "ifeanyi", name: "Ifeanyi Nwogu", email: "ifeanyi.david@mybizpush.com", titles: ["Backend Engineer"], accessLevel: "member", workMode: "remote", color: "#10B981", joinedDaysAgo: 700, reportsTo: "samson" },
+  { key: "ifeanyi", name: "Ifeanyi Nwogu", email: "ifeanyi.david@mybizpush.com", titles: ["Backend Engineer", "Chief Information Officer"], accessLevel: "chief", workMode: "remote", color: "#10B981", joinedDaysAgo: 700, reportsTo: "samson" },
   { key: "habib", name: "Habib Abdulwasiu", email: "habib.abdulwasiu@mybizpush.com", titles: ["Frontend/Mobile Engineer"], accessLevel: "member", workMode: "remote", color: "#14B8A6", joinedDaysAgo: 600, reportsTo: "samson" },
   { key: "sandra", name: "Sandra-Ann Ndukwe", email: "sandra.ndukwe@mybizpush.com", titles: ["Administrative Manager", "HR Manager"], accessLevel: "admin", workMode: "onsite", color: "#BE185D", joinedDaysAgo: 800, reportsTo: "stephen" },
   { key: "vincent", name: "Basse Vincent", email: "vincent.bassey@mybizpush.com", titles: ["Graphic Designer"], accessLevel: "member", workMode: "remote", color: "#EF4444", joinedDaysAgo: 500, reportsTo: "sandra" },
@@ -114,7 +116,7 @@ export interface ProjectSpec {
 export const PROJECTS: ProjectSpec[] = [];
 
 export const CUSTOM_TITLES = [
-  "Backend Engineer", "Frontend/Mobile Engineer", "Chief Operating Officer", "Chief Technical Officer", "Chief Risk Officer", "Chief Financial Officer",
+  "Backend Engineer", "Frontend/Mobile Engineer", "Chief Operating Officer", "Chief Technical Officer", "Chief Risk Officer", "Chief Financial Officer", "Chief Executive Officer", "Chief Information Officer",
   "Administrative Manager", "HR Manager", "Graphic Designer", "Product Designer", "Video Editor", "Social Media Manager", "Marketer",
   "Media Strategist", "Receptionist", "Digital Marketer", "Media Broadcaster","Product Manager", "QA Engineer", "Content Writer", "HR Officer", "Accountant", "Sales Lead", "Account Executive", "Customer Success", "Support Specialist"];
 
