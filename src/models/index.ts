@@ -1329,7 +1329,7 @@ BlogChannel.init(
     apiBaseUrl: { type: DataTypes.STRING(500), allowNull: false },
     serviceToken: { type: DataTypes.TEXT, allowNull: false },
     siteUrl: { type: DataTypes.STRING(500), allowNull: false, defaultValue: "" },
-    aiGateSeverity: { type: DataTypes.STRING(16), allowNull: false, defaultValue: "low" },
+    aiGateSeverity: { type: DataTypes.STRING(16), allowNull: false, defaultValue: "high" },
     createdBy: { type: DataTypes.UUID, allowNull: true },
     createdAt: DataTypes.DATE,
     updatedAt: DataTypes.DATE,
