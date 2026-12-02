@@ -203,10 +203,17 @@ async function submitThroughGate(
   }
 
   // Reuse a review that still matches the content — re-running one costs a
-  // model call and would give the same answer.
-  const bundle = await client.review(saved.id);
-  const review =
-    bundle.aiReview && !bundle.aiReviewStale ? bundle.aiReview : await client.runAIReview(saved.id);
+  // model call and would give the same answer. If the automated review can't
+  // run (model unavailable, credits low), a publisher still reviews the post.
+  let review: AIReview;
+  try {
+    const bundle = await client.review(saved.id);
+    review = bundle.aiReview && !bundle.aiReviewStale ? bundle.aiReview : await client.runAIReview(saved.id);
+  } catch (err) {
+    console.warn("[blogs] automated review unavailable, sending to a publisher", (err as Error).message);
+    const post = await client.update(saved.id, { status: "pending" });
+    return { post, gate: { passed: true, blocking: 0, review: null } };
+  }
 
   const { blocked, count } = blockingFindings(review, channel.aiGateSeverity);
   if (blocked) return { post: saved, gate: { passed: false, blocking: count, review } };
