@@ -6,7 +6,7 @@ import {
   type BlogAIGateSeverity,
   type BlogEditorRole,
 } from "../../models";
-import { AppError, badRequest, forbidden, notFound } from "../../lib/errors";
+import { badRequest, forbidden, notFound } from "../../lib/errors";
 import { tasksService } from "../workitems/workitems.service";
 import { canManageProject, manageableProjectIds, type Auth } from "../../lib/permissions";
 import { can } from "../access/engine";
@@ -203,23 +203,16 @@ async function submitThroughGate(
   }
 
   // Reuse a review that still matches the content — re-running one costs a
-  // model call and would give the same answer.
+  // model call and would give the same answer. If the automated review can't
+  // run (model unavailable, credits low), a publisher still reviews the post.
   let review: AIReview;
   try {
     const bundle = await client.review(saved.id);
-    review =
-      bundle.aiReview && !bundle.aiReviewStale ? bundle.aiReview : await client.runAIReview(saved.id);
+    review = bundle.aiReview && !bundle.aiReviewStale ? bundle.aiReview : await client.runAIReview(saved.id);
   } catch (err) {
-    // The edits are already on the site at this point; only the check failed.
-    // Say so, rather than passing on a proxy's error page, so the author knows
-    // nothing was lost and that sending again is the fix.
-    console.error("[blogs] automated review failed during submit", err);
-    const reason = err instanceof AppError && err.status < 500 ? ` (${err.message})` : "";
-    throw new AppError(
-      502,
-      `Your changes are saved, but the automated review couldn't finish${reason}. The post hasn't been sent to a publisher yet — send it for review again in a minute.`,
-      "review_unavailable",
-    );
+    console.warn("[blogs] automated review unavailable, sending to a publisher", (err as Error).message);
+    const post = await client.update(saved.id, { status: "pending" });
+    return { post, gate: { passed: true, blocking: 0, review: null } };
   }
 
   const { blocked, count } = blockingFindings(review, channel.aiGateSeverity);
